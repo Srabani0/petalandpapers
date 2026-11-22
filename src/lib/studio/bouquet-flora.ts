@@ -19,12 +19,12 @@ export const FLORA: Record<string, FloraAsset> = {
     "group": "Focal flowers",
     "kind": "sunflower",
     "src": "/studio/bouquet/flora/sunflower.webp",
-    "w": 628,
+    "w": 632,
     "h": 640,
     "head": {
-      "x": 313,
-      "y": 314,
-      "d": 561
+      "x": 315,
+      "y": 316,
+      "d": 577
     }
   },
   "sunflower-golden": {
@@ -32,12 +32,12 @@ export const FLORA: Record<string, FloraAsset> = {
     "group": "Focal flowers",
     "kind": "sunflower",
     "src": "/studio/bouquet/flora/sunflower-golden.webp",
-    "w": 637,
+    "w": 638,
     "h": 640,
     "head": {
-      "x": 316,
+      "x": 318,
       "y": 318,
-      "d": 566
+      "d": 580
     }
   },
   "sunflower-lemon": {
@@ -46,11 +46,11 @@ export const FLORA: Record<string, FloraAsset> = {
     "kind": "sunflower",
     "src": "/studio/bouquet/flora/sunflower-lemon.webp",
     "w": 640,
-    "h": 635,
+    "h": 636,
     "head": {
-      "x": 317,
+      "x": 318,
       "y": 319,
-      "d": 566
+      "d": 580
     }
   },
   "lily-pink": {
@@ -58,12 +58,12 @@ export const FLORA: Record<string, FloraAsset> = {
     "group": "Focal flowers",
     "kind": "lily",
     "src": "/studio/bouquet/flora/lily-pink.webp",
-    "w": 601,
+    "w": 598,
     "h": 640,
     "head": {
-      "x": 298,
-      "y": 336,
-      "d": 593
+      "x": 299,
+      "y": 334,
+      "d": 592
     }
   },
   "lily-white": {
@@ -71,12 +71,12 @@ export const FLORA: Record<string, FloraAsset> = {
     "group": "Focal flowers",
     "kind": "lily",
     "src": "/studio/bouquet/flora/lily-white.webp",
-    "w": 601,
+    "w": 593,
     "h": 640,
     "head": {
-      "x": 298,
-      "y": 336,
-      "d": 593
+      "x": 303,
+      "y": 334,
+      "d": 592
     }
   },
   "lily-orange": {
@@ -84,12 +84,12 @@ export const FLORA: Record<string, FloraAsset> = {
     "group": "Focal flowers",
     "kind": "lily",
     "src": "/studio/bouquet/flora/lily-orange.webp",
-    "w": 601,
+    "w": 587,
     "h": 640,
     "head": {
-      "x": 298,
-      "y": 336,
-      "d": 593
+      "x": 290,
+      "y": 334,
+      "d": 592
     }
   },
   "lily-purple": {
@@ -97,12 +97,12 @@ export const FLORA: Record<string, FloraAsset> = {
     "group": "Focal flowers",
     "kind": "lily",
     "src": "/studio/bouquet/flora/lily-purple.webp",
-    "w": 601,
+    "w": 587,
     "h": 640,
     "head": {
-      "x": 298,
-      "y": 336,
-      "d": 593
+      "x": 290,
+      "y": 334,
+      "d": 592
     }
   },
   "rose-red": {
@@ -111,11 +111,11 @@ export const FLORA: Record<string, FloraAsset> = {
     "kind": "rose",
     "src": "/studio/bouquet/flora/rose-red.webp",
     "w": 640,
-    "h": 612,
+    "h": 636,
     "head": {
-      "x": 320,
-      "y": 310,
-      "d": 563
+      "x": 315,
+      "y": 315,
+      "d": 544
     }
   },
   "rose-pink": {
@@ -123,12 +123,12 @@ export const FLORA: Record<string, FloraAsset> = {
     "group": "Focal flowers",
     "kind": "rose",
     "src": "/studio/bouquet/flora/rose-pink.webp",
-    "w": 640,
-    "h": 609,
+    "w": 636,
+    "h": 640,
     "head": {
-      "x": 320,
-      "y": 305,
-      "d": 564
+      "x": 312,
+      "y": 318,
+      "d": 543
     }
   },
   "rose-peach": {
@@ -136,12 +136,12 @@ export const FLORA: Record<string, FloraAsset> = {
     "group": "Focal flowers",
     "kind": "rose",
     "src": "/studio/bouquet/flora/rose-peach.webp",
-    "w": 640,
-    "h": 617,
+    "w": 638,
+    "h": 640,
     "head": {
-      "x": 320,
-      "y": 311,
-      "d": 563
+      "x": 311,
+      "y": 315,
+      "d": 548
     }
   },
   "rose-white": {
@@ -149,12 +149,12 @@ export const FLORA: Record<string, FloraAsset> = {
     "group": "Focal flowers",
     "kind": "rose",
     "src": "/studio/bouquet/flora/rose-white.webp",
-    "w": 640,
-    "h": 617,
+    "w": 638,
+    "h": 640,
     "head": {
-      "x": 320,
-      "y": 311,
-      "d": 563
+      "x": 311,
+      "y": 315,
+      "d": 548
     }
   },
   "rose-burgundy": {
@@ -162,12 +162,12 @@ export const FLORA: Record<string, FloraAsset> = {
     "group": "Focal flowers",
     "kind": "rose",
     "src": "/studio/bouquet/flora/rose-burgundy.webp",
-    "w": 640,
-    "h": 617,
+    "w": 636,
+    "h": 640,
     "head": {
-      "x": 320,
-      "y": 306,
-      "d": 563
+      "x": 313,
+      "y": 317,
+      "d": 542
     }
   },
   "rose-yellow": {
@@ -175,12 +175,12 @@ export const FLORA: Record<string, FloraAsset> = {
     "group": "Focal flowers",
     "kind": "rose",
     "src": "/studio/bouquet/flora/rose-yellow.webp",
-    "w": 640,
-    "h": 614,
+    "w": 628,
+    "h": 640,
     "head": {
-      "x": 320,
-      "y": 306,
-      "d": 564
+      "x": 305,
+      "y": 317,
+      "d": 543
     }
   },
   "rose-lilac": {
@@ -188,12 +188,12 @@ export const FLORA: Record<string, FloraAsset> = {
     "group": "Focal flowers",
     "kind": "rose",
     "src": "/studio/bouquet/flora/rose-lilac.webp",
-    "w": 640,
-    "h": 617,
+    "w": 638,
+    "h": 640,
     "head": {
-      "x": 320,
-      "y": 311,
-      "d": 563
+      "x": 311,
+      "y": 315,
+      "d": 548
     }
   },
   "tulip-red": {
@@ -201,12 +201,12 @@ export const FLORA: Record<string, FloraAsset> = {
     "group": "Flowers",
     "kind": "tulip",
     "src": "/studio/bouquet/flora/tulip-red.webp",
-    "w": 298,
+    "w": 395,
     "h": 640,
     "head": {
-      "x": 173,
-      "y": 129,
-      "d": 245
+      "x": 200,
+      "y": 201,
+      "d": 404
     }
   },
   "tulip-pink": {
@@ -214,12 +214,12 @@ export const FLORA: Record<string, FloraAsset> = {
     "group": "Flowers",
     "kind": "tulip",
     "src": "/studio/bouquet/flora/tulip-pink.webp",
-    "w": 298,
+    "w": 395,
     "h": 640,
     "head": {
-      "x": 173,
-      "y": 129,
-      "d": 245
+      "x": 200,
+      "y": 201,
+      "d": 404
     }
   },
   "tulip-yellow": {
@@ -227,12 +227,12 @@ export const FLORA: Record<string, FloraAsset> = {
     "group": "Flowers",
     "kind": "tulip",
     "src": "/studio/bouquet/flora/tulip-yellow.webp",
-    "w": 297,
+    "w": 392,
     "h": 640,
     "head": {
-      "x": 173,
-      "y": 129,
-      "d": 245
+      "x": 199,
+      "y": 201,
+      "d": 404
     }
   },
   "tulip-white": {
@@ -240,12 +240,12 @@ export const FLORA: Record<string, FloraAsset> = {
     "group": "Flowers",
     "kind": "tulip",
     "src": "/studio/bouquet/flora/tulip-white.webp",
-    "w": 297,
+    "w": 393,
     "h": 640,
     "head": {
-      "x": 173,
-      "y": 129,
-      "d": 245
+      "x": 200,
+      "y": 201,
+      "d": 404
     }
   },
   "tulip-purple": {
@@ -253,12 +253,12 @@ export const FLORA: Record<string, FloraAsset> = {
     "group": "Flowers",
     "kind": "tulip",
     "src": "/studio/bouquet/flora/tulip-purple.webp",
-    "w": 297,
+    "w": 392,
     "h": 640,
     "head": {
-      "x": 173,
-      "y": 129,
-      "d": 245
+      "x": 199,
+      "y": 201,
+      "d": 404
     }
   },
   "tulip-orange": {
@@ -266,12 +266,12 @@ export const FLORA: Record<string, FloraAsset> = {
     "group": "Flowers",
     "kind": "tulip",
     "src": "/studio/bouquet/flora/tulip-orange.webp",
-    "w": 297,
+    "w": 392,
     "h": 640,
     "head": {
-      "x": 173,
-      "y": 129,
-      "d": 245
+      "x": 199,
+      "y": 201,
+      "d": 404
     }
   },
   "daisy-white": {
@@ -279,12 +279,12 @@ export const FLORA: Record<string, FloraAsset> = {
     "group": "Flowers",
     "kind": "daisy",
     "src": "/studio/bouquet/flora/daisy-white.webp",
-    "w": 637,
+    "w": 639,
     "h": 640,
     "head": {
-      "x": 308,
-      "y": 322,
-      "d": 561
+      "x": 312,
+      "y": 317,
+      "d": 548
     }
   },
   "daisy-pink": {
@@ -293,11 +293,11 @@ export const FLORA: Record<string, FloraAsset> = {
     "kind": "daisy",
     "src": "/studio/bouquet/flora/daisy-pink.webp",
     "w": 640,
-    "h": 632,
+    "h": 629,
     "head": {
-      "x": 309,
-      "y": 315,
-      "d": 568
+      "x": 314,
+      "y": 318,
+      "d": 552
     }
   },
   "daisy-lilac": {
@@ -305,12 +305,12 @@ export const FLORA: Record<string, FloraAsset> = {
     "group": "Flowers",
     "kind": "daisy",
     "src": "/studio/bouquet/flora/daisy-lilac.webp",
-    "w": 637,
+    "w": 639,
     "h": 640,
     "head": {
-      "x": 308,
-      "y": 322,
-      "d": 561
+      "x": 312,
+      "y": 317,
+      "d": 548
     }
   },
   "daisy-blue": {
@@ -319,11 +319,11 @@ export const FLORA: Record<string, FloraAsset> = {
     "kind": "daisy",
     "src": "/studio/bouquet/flora/daisy-blue.webp",
     "w": 640,
-    "h": 632,
+    "h": 629,
     "head": {
-      "x": 309,
-      "y": 315,
-      "d": 568
+      "x": 314,
+      "y": 318,
+      "d": 552
     }
   },
   "daisy-yellow": {
@@ -331,12 +331,12 @@ export const FLORA: Record<string, FloraAsset> = {
     "group": "Flowers",
     "kind": "daisy",
     "src": "/studio/bouquet/flora/daisy-yellow.webp",
-    "w": 623,
+    "w": 626,
     "h": 640,
     "head": {
-      "x": 308,
-      "y": 315,
-      "d": 567
+      "x": 315,
+      "y": 321,
+      "d": 553
     }
   },
   "carnation-pink": {

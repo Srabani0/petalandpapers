@@ -203,13 +203,17 @@ const roleOf = (a: FloraAsset): Role => {
   if (a.group === "Greenery" || a.group === "Extras" || ["lavender", "branch", "babysbreath"].includes(a.kind)) return "tall";
   return "bloom";
 };
-const HEAD_SCALE: Record<string, number> = { lily: 1.45, sunflower: 1.3, rose: 1.12, tulip: 0.95, carnation: 1, daisy: 1, mini: 0.55 };
+const HEAD_SCALE: Record<string, number> = { lily: 1.5, sunflower: 1.3, rose: 1.05, tulip: 0.95, carnation: 0.9, daisy: 0.8, mini: 0.5 };
 
-const DOME: Record<BouquetSize, { rx: number; ry: number }> = {
-  mini: { rx: 200, ry: 150 },
-  classic: { rx: 250, ry: 185 },
-  grand: { rx: 300, ry: 215 },
-};
+/** Where the wrap is gathered and tied (canvas px, at full size). Every paper layer is drawn around it. */
+export const BOUQUET_GATHER = [500, 900] as const;
+/** Gift tag artwork: its string starts at the image's top-left; the message sits on `body`. */
+export const BOUQUET_TAG = { w: 340, h: 520, body: { x: 50, y: 150, w: 280, h: 360 } } as const;
+
+/** Bigger bouquets get a bigger wrap: layers are scaled about the bottom centre. */
+const WRAP_SCALE: Record<BouquetSize, number> = { mini: 0.8, classic: 0.91, grand: 1 };
+/** The flower dome inside the wrap's opening (full-size coordinates). */
+const DOME = { cx: 500, cy: 462, rx: 285, ry: 212 };
 
 /** Places an asset so that `head` (in image px) lands on (px, py), rotated about that point. */
 function placeHead(asset: FloraAsset, d: number, px: number, py: number, rot: number, over: Partial<ImageNode> & { id: string; name: string }): ImageNode {
@@ -235,7 +239,7 @@ function placeHead(asset: FloraAsset, d: number, px: number, py: number, rot: nu
   };
 }
 
-const full = (id: string, src: string): ImageNode => ({
+const layer = (id: string, src: string, s = 1): ImageNode => ({
   id,
   name: id,
   type: "image",
@@ -245,10 +249,10 @@ const full = (id: string, src: string): ImageNode => ({
   locked: true,
   shadow: false,
   rotation: 0,
-  x: 0,
-  y: 0,
-  width: BOUQUET_CANVAS.width,
-  height: BOUQUET_CANVAS.height,
+  x: Math.round((BOUQUET_CANVAS.width * (1 - s)) / 2),
+  y: Math.round(BOUQUET_CANVAS.height * (1 - s)),
+  width: Math.round(BOUQUET_CANVAS.width * s),
+  height: Math.round(BOUQUET_CANVAS.height * s),
 });
 
 /** The key a piece is known by in `recipe.layout` (stable while counts change). */
@@ -260,11 +264,13 @@ export function buildBouquetDoc(recipe: BouquetRecipe): DesignDoc {
   const doc = emptyDoc(W, H);
   doc.background = { color: "#fbf6ef", imageUrl: null, locked: true };
   doc.meta = { bouquet: recipe };
-  const dome = DOME[recipe.size] ?? DOME.classic;
+  const s = WRAP_SCALE[recipe.size] ?? WRAP_SCALE.classic;
   const wrap = WRAPS.find((w) => w.id === recipe.wrap) ?? WRAPS[0];
-  const cx = W / 2;
-  const cy = wrap.style === "korean" ? 520 : 480;
   const layout = recipe.layout ?? {};
+  // Full-size coordinates → this bouquet's (scaled about the bottom centre).
+  const X = (x: number) => W / 2 + (x - W / 2) * s;
+  const Y = (y: number) => H + (y - H) * s;
+  const { cx, cy, rx, ry } = DOME;
 
   // Expand counts into individual pieces, each with a stable key.
   const pieces = recipe.flowers.flatMap((f) => {
@@ -273,103 +279,88 @@ export function buildBouquetDoc(recipe: BouquetRecipe): DesignDoc {
   });
   const blooms = pieces.filter((p) => p.role === "focal" || p.role === "bloom").sort((a, b) => (a.role === b.role ? 0 : a.role === "focal" ? -1 : 1));
   const minis = pieces.filter((p) => p.role === "mini");
-  const tall = pieces.filter((p) => p.role === "tall");
+  // Tall pieces alternate ends-in, so two of a kind never bunch on one side.
+  const tall = pieces
+    .filter((p) => p.role === "tall")
+    .map((p, i, all) => ({ p, slot: i % 2 ? all.length - 1 - (i >> 1) : i >> 1 }))
+    .sort((a, b) => a.slot - b.slot)
+    .map(({ p }) => p);
   const toppers = pieces.filter((p) => p.role === "topper");
 
-  // Head size from how many blooms share the dome.
-  const n = Math.max(1, blooms.length + minis.length * 0.35);
-  const base = Math.min(300, Math.sqrt((Math.PI * dome.rx * dome.ry) / n) * 1.72);
+  // Head size from how many blooms share the dome, so the opening is always full.
+  const n = Math.max(1, blooms.length + minis.length * 0.3);
+  const base = Math.min(330, Math.sqrt((Math.PI * rx * ry) / n) * 1.85);
 
-  const nodes: DesignNode[] = [full("bq-back", `${PAPER}/back-${wrap.id}.webp`)];
-  if (recipe.inner && recipe.inner !== "none") nodes.push(full("bq-inner", `${PAPER}/inner-${recipe.inner}.webp`));
+  const nodes: DesignNode[] = [layer("bq-back", `${PAPER}/back-${wrap.id}.webp`, s)];
+  if (recipe.inner && recipe.inner !== "none") nodes.push(layer("bq-inner", `${PAPER}/inner-${recipe.inner}.webp`, s));
 
-  const nudge = (key: string): [number, number] => {
-    const o = layout[key];
-    return o ? [o[0], o[1]] : [0, 0];
+  const put = (p: (typeof pieces)[number], d: number, x: number, y: number, rot: number, flipX = false) => {
+    const o = layout[p.key];
+    nodes.push(placeHead(p.asset, d * s, X(x) + (o?.[0] ?? 0), Y(y) + (o?.[1] ?? 0), rot, { id: `bq-${p.key}`, name: p.asset.name, flipX }));
   };
 
-  // Tall pieces fan out behind the blooms, peeking above the dome.
+  // Tall pieces (greenery, sprays, pompoms) rise behind the blooms, fanned gently.
   tall.forEach((p, i) => {
     const rand = jitterFor(p.key);
     const t = tall.length === 1 ? 0.5 : i / (tall.length - 1);
-    const deg = 208 + t * 124 + (rand() - 0.5) * 10; // left → right across the top
+    const deg = 232 + t * 76 + (rand() - 0.5) * 8; // left → right across the top
     const a = (deg * Math.PI) / 180;
-    const reach = 1.05 + rand() * 0.18;
-    const [dx, dy] = nudge(p.key);
-    const d = base * (p.asset.kind === "pompom" ? 0.75 : p.asset.kind === "babysbreath" ? 1.4 : 1.25);
-    nodes.push(
-      placeHead(p.asset, d, cx + Math.cos(a) * dome.rx * reach + dx, cy + Math.sin(a) * dome.ry * reach - 40 + dy, deg - 270 + (rand() - 0.5) * 8, {
-        id: `bq-${p.key}`,
-        name: p.asset.name,
-        flipX: rand() > 0.5,
-      }),
-    );
+    const reach = 0.92 + rand() * 0.16;
+    const kind = p.asset.kind;
+    const d = kind === "pompom" ? base * 0.6 : kind === "babysbreath" ? base * 1.2 : kind === "curl" ? base * 0.7 : Math.min(base * 1.1, 300);
+    put(p, d, cx + Math.cos(a) * rx * reach, cy + Math.sin(a) * ry * reach - 30, (deg - 270) * 0.75 + (rand() - 0.5) * 8, rand() > 0.5);
   });
 
-  nodes.push({ ...full("bq-stems", `${PAPER}/stems.webp`), x: cx - 250, y: cy + 30, width: 500, height: 440 });
-
-  // Blooms: sunflower-seed spiral from the centre out, back rows drawn first.
-  const placed = blooms.map((p, i) => {
-    const r = Math.sqrt((i + 0.5) / blooms.length);
-    const t = i * 2.39996323;
-    const [dx, dy] = nudge(p.key);
-    return { p, x: cx + Math.cos(t) * r * dome.rx + dx, y: cy + Math.sin(t) * r * dome.ry * 0.92 - (1 - r) * 22 + dy };
-  });
-  placed
+  // Blooms: sunflower-seed spiral from the centre out, back rows drawn first;
+  // front rows a little larger, as the bouquet leans towards you.
+  blooms
+    .map((p, i) => {
+      const r = Math.sqrt((i + 0.5) / blooms.length);
+      const t = i * 2.39996323;
+      return { p, x: cx + Math.cos(t) * r * rx * 0.9, y: cy + Math.sin(t) * r * ry * 0.88 - (1 - r) * 18 };
+    })
     .sort((a, b) => a.y - b.y)
     .forEach(({ p, x, y }) => {
       const rand = jitterFor(p.key);
-      const d = base * (HEAD_SCALE[p.asset.kind] ?? 1);
-      nodes.push(placeHead(p.asset, d, x, y, (rand() - 0.5) * 26, { id: `bq-${p.key}`, name: p.asset.name, flipX: rand() > 0.5 }));
+      const depth = 0.9 + 0.18 * ((y - (cy - ry)) / (2 * ry));
+      put(p, base * (HEAD_SCALE[p.asset.kind] ?? 1) * depth * (0.95 + rand() * 0.1), x, y, (rand() - 0.5) * 26, rand() > 0.5);
     });
 
-  // Mini flowers tucked into the gaps on top.
+  // Mini flowers tucked into the gaps and around the rim, on top.
   minis.forEach((p, i) => {
     const rand = jitterFor(p.key);
     const t = i * 2.39996323 + 1.2;
-    const r = 0.45 + ((i * 0.37) % 0.55);
-    const [dx, dy] = nudge(p.key);
-    nodes.push(
-      placeHead(p.asset, base * 0.55, cx + Math.cos(t) * r * dome.rx + dx, cy + Math.sin(t) * r * dome.ry + dy, (rand() - 0.5) * 40, {
-        id: `bq-${p.key}`,
-        name: p.asset.name,
-      }),
-    );
+    const r = 0.5 + ((i * 0.37) % 0.5);
+    put(p, base * 0.5 * (0.92 + rand() * 0.16), cx + Math.cos(t) * r * rx, cy + Math.sin(t) * r * ry, (rand() - 0.5) * 40);
   });
 
   // Butterflies perch near the upper edge.
   toppers.forEach((p, i) => {
-    const [dx, dy] = nudge(p.key);
     const side = i % 2 ? -1 : 1;
-    nodes.push(
-      placeHead(p.asset, base * 0.85, cx + side * dome.rx * (0.62 + i * 0.08) + dx, cy - dome.ry * 0.62 + i * 30 + dy, side * 14, {
-        id: `bq-${p.key}`,
-        name: p.asset.name,
-      }),
-    );
+    put(p, base * 0.8, cx + side * rx * (0.62 + i * 0.08), cy - ry * 0.7 + i * 30, side * 14);
   });
 
-  nodes.push(full("bq-front", `${PAPER}/front-${wrap.id}.webp`));
-  nodes.push({ ...full("bq-ribbon", `${PAPER}/ribbon-${recipe.ribbon}.webp`), x: cx - 170, y: 830, width: 340, height: 340, name: "Ribbon" });
+  nodes.push(layer("bq-front", `${PAPER}/front-${wrap.id}.webp`, s));
+  nodes.push({ ...layer("bq-ribbon", `${PAPER}/ribbon-${recipe.ribbon}.webp`, s), name: "Ribbon" });
 
-  // Gift tag with the message, hanging to the right and tilted.
+  // Gift tag on a string tied at the knot, hanging to the right.
   if (recipe.message.trim() || recipe.from.trim()) {
-    const tagW = 200;
-    const tagH = Math.round(tagW * (380 / 300));
-    const rot = 9;
+    const T = BOUQUET_TAG;
+    const tagW = Math.round(215 * s);
+    const k = tagW / T.w;
+    const rot = 7;
     const a = (rot * Math.PI) / 180;
-    const tagX = 600;
-    const tagY = 900;
-    nodes.push({ ...full("bq-tag", `${PAPER}/tag.webp`), x: tagX, y: tagY, width: tagW, height: tagH, rotation: rot, name: "Gift tag" });
+    const tagX = Math.round(X(BOUQUET_GATHER[0]) + 14 * s);
+    const tagY = Math.round(Y(BOUQUET_GATHER[1]) + 16 * s);
+    nodes.push({ ...layer("bq-tag", `${PAPER}/tag.webp`), x: tagX, y: tagY, width: tagW, height: Math.round(T.h * k), rotation: rot, name: "Gift tag" });
     const at = (ox: number, oy: number) => ({ x: Math.round(tagX + ox * Math.cos(a) - oy * Math.sin(a)), y: Math.round(tagY + ox * Math.sin(a) + oy * Math.cos(a)) });
-    const k = tagW / 300;
     const text = (id: string, value: string, oy: number, fontSize: number, height: number): TextNode => ({
       id,
       type: "text",
       name: id === "bq-msg" ? "Tag message" : "Tag signature",
       text: value,
       fontFamily: "dancing",
-      fontSize,
+      fontSize: Math.round(fontSize * s),
       fill: "#4a2e17",
       align: "center",
       bold: false,
@@ -383,12 +374,12 @@ export function buildBouquetDoc(recipe: BouquetRecipe): DesignDoc {
       locked: true,
       shadow: false,
       rotation: rot,
-      width: Math.round(236 * k),
-      height,
-      ...at(32 * k, oy * k),
+      width: Math.round((T.body.w - 40) * k),
+      height: Math.round(height * k),
+      ...at((T.body.x + 20) * k, oy * k),
     });
-    if (recipe.message.trim()) nodes.push(text("bq-msg", recipe.message.trim(), 110, recipe.message.length > 40 ? 22 : 27, Math.round(170 * k)));
-    if (recipe.from.trim()) nodes.push(text("bq-from", `— ${recipe.from.trim()}`, 300, 20, 30));
+    if (recipe.message.trim()) nodes.push(text("bq-msg", recipe.message.trim(), T.body.y + 104, recipe.message.length > 40 ? 22 : 28, 200));
+    if (recipe.from.trim()) nodes.push(text("bq-from", `— ${recipe.from.trim()}`, T.body.y + 300, 21, 44));
   }
 
   doc.nodes = nodes;

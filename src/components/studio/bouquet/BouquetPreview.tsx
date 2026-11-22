@@ -8,7 +8,7 @@ import { STUDIO_FONTS } from "@/components/studio/fonts";
 import { cn } from "@/lib/utils";
 
 /** Pieces that belong to the wrap, not the arrangement — never draggable. */
-const FIXED = new Set(["bq-back", "bq-inner", "bq-stems", "bq-front", "bq-ribbon", "bq-tag", "bq-msg", "bq-from"]);
+const FIXED = new Set(["bq-back", "bq-inner", "bq-front", "bq-ribbon", "bq-tag", "bq-msg", "bq-from"]);
 
 /**
  * Lightweight HTML render of a bouquet design. Every piece keeps a stable id,

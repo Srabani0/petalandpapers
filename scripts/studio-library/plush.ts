@@ -116,6 +116,8 @@ export function renderPlush(strands: Strand[], seed: number, opts: PlushOptions 
         const qy = (sy + ey) / 2 + ty * curl;
         let lum = 0.5 + 0.34 * facing * c + 0.3 * sn + (rand() - 0.5) * 0.22;
         if (sn < 0) lum -= 0.22;
+        // Chenille is a twisted wire: a faint helical banding along its length.
+        lum += 0.09 * Math.sin(i * 0.55 + si * 1.7);
         const bucket = Math.max(0, Math.min(SHADES - 1, Math.round(lum * (SHADES - 1))));
         (sn < 0 ? back : front)[bucket].push(`M${f1(sx)} ${f1(sy)}Q${f1(qx)} ${f1(qy)} ${f1(ex)} ${f1(ey)}`);
       }
