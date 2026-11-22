@@ -152,12 +152,20 @@ export const designNodeSchema = z.discriminatedUnion("type", [imageNode, photoNo
 /** Bouquet Builder recipe — what the workshop makes; the price is computed from it on the server. */
 export const bouquetRecipeSchema = z.object({
   size: z.enum(["mini", "classic", "grand"]),
-  flowers: z.array(z.object({ id: z.string().min(1).max(40), count: z.number().int().min(1).max(30) })).max(20),
+  flowers: z.array(z.object({ id: z.string().min(1).max(40), count: z.number().int().min(1).max(30) })).max(40),
   wrap: z.string().min(1).max(20),
+  /** Paper layer between the back sheets and the flowers. */
+  inner: z.string().max(20).optional(),
   ribbon: z.string().min(1).max(20),
-  fillers: z.array(z.string().min(1).max(20)).max(6),
+  /** Legacy (v1 greenery toggles) — greenery is now counted like flowers. */
+  fillers: z.array(z.string().min(1).max(20)).max(6).default([]),
   message: z.string().max(120),
   from: z.string().max(40),
+  /** Customer's own arrangement: piece key → [dx, dy] nudge from the automatic spot. */
+  layout: z
+    .record(z.string().max(60), z.tuple([z.number().min(-800).max(800), z.number().min(-800).max(800)]))
+    .refine((o) => Object.keys(o).length <= 80, "Too many moved pieces")
+    .optional(),
 });
 export type BouquetRecipe = z.infer<typeof bouquetRecipeSchema>;
 

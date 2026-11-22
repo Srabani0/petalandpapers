@@ -8,7 +8,7 @@ import { OrderStatusControl } from "@/components/admin/OrderStatusControl";
 import { CustomizationReviewPanel } from "@/components/admin/CustomizationReviewPanel";
 import { ORDER_STATUS_LABEL, ORDER_STATUS_BADGE_VARIANT, getAllStatusOptions } from "@/lib/order-status";
 import { parseDesignDoc, type BouquetRecipe } from "@/lib/studio/doc";
-import { BOUQUET_FLOWERS, BOUQUET_SIZES, FILLERS, RIBBONS, WRAPS } from "@/lib/studio/bouquet";
+import { BOUQUET_FLOWERS, BOUQUET_SIZES, INNER_PAPERS, RIBBONS, WRAPS } from "@/lib/studio/bouquet";
 
 /** Workshop "recipe" for Bouquet Builder orders: exactly what to make. */
 function BouquetRecipeCard({ recipe }: { recipe: BouquetRecipe }) {
@@ -24,12 +24,14 @@ function BouquetRecipeCard({ recipe }: { recipe: BouquetRecipe }) {
         ))}
       </ul>
       <p className="mt-1.5">
-        Wrap: <b>{name(WRAPS, recipe.wrap)}</b> · Ribbon: <b>{name(RIBBONS, recipe.ribbon)}</b>
-        {recipe.fillers.length ? (
+        Wrap: <b>{name(WRAPS, recipe.wrap)}</b>
+        {recipe.inner && recipe.inner !== "none" ? (
           <>
-            {" "}· Greenery: <b>{recipe.fillers.map((id) => name(FILLERS, id)).join(", ")}</b>
+            {" "}+ <b>{name(INNER_PAPERS, recipe.inner)}</b> layer
           </>
-        ) : null}
+        ) : null}{" "}
+        · Ribbon: <b>{name(RIBBONS, recipe.ribbon)}</b>
+        {recipe.layout && Object.keys(recipe.layout).length ? <> · customer arranged it (see picture)</> : null}
       </p>
       {recipe.message || recipe.from ? (
         <p className="mt-1.5">

@@ -38,10 +38,19 @@ async function seedBouquetBuilder() {
     });
     console.log("+ Build a Bouquet: created");
   }
-  const exists = await prisma.designTemplate.findFirst({ where: { categoryId: category.id } });
-  if (exists) return;
   const parsed = parseDesignDoc(buildBouquetDoc(DEFAULT_RECIPE));
   if ("error" in parsed) throw new Error(parsed.error);
+  const exists = await prisma.designTemplate.findFirst({ where: { categoryId: category.id } });
+  if (exists) {
+    // The template is only the builder's sample picture — keep it in step with the
+    // current flowers/wraps (customers' own designs are separate and untouched).
+    await prisma.designTemplate.update({
+      where: { id: exists.id },
+      data: { canvas: parsed.doc as unknown as Prisma.InputJsonValue, price: BOUQUET_SIZES[0].base, thumbnailUrl: null },
+    });
+    console.log("  ~ template Pipe Cleaner Bouquet refreshed (run studio:thumbnails -- --local)");
+    return;
+  }
   await prisma.designTemplate.create({
     data: {
       categoryId: category.id,
