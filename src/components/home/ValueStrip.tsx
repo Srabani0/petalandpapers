@@ -9,7 +9,7 @@ const FEATURES = [
   {
     icon: HandHeart,
     title: "Handmade with Love",
-    description: "Every piece hand-crocheted and finished by hand.",
+    description: "Every petal twisted, shaped and finished by hand.",
   },
   {
     icon: Gem,

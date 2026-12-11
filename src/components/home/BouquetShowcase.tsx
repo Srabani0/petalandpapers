@@ -220,7 +220,7 @@ export function PhotoLine({ images, className }: { images: ShowcaseImage[]; clas
           const fallback = FALLBACK_FLOWERS[i % FALLBACK_FLOWERS.length];
           const label = image ? caption(image.alt) : fallback.alt.replace("Handmade pipe-cleaner ", "");
           return (
-            <div key={i} className="relative w-[64vw] max-w-[260px] shrink-0 snap-start pt-4">
+            <div key={i} className="relative w-[50vw] max-w-[220px] shrink-0 snap-start pt-4">
               <TwineSpan />
               <Peg />
               <motion.figure
@@ -240,12 +240,12 @@ export function PhotoLine({ images, className }: { images: ShowcaseImage[]; clas
                     alt={image ? image.alt : fallback.alt}
                     fill
                     loading={i === 0 ? "eager" : "lazy"}
-                    sizes="64vw"
+                    sizes="50vw"
                     className={image ? "object-cover object-[50%_42%]" : "object-contain p-[12%]"}
                   />
                   <span aria-hidden className="absolute inset-0 shadow-[inset_0_0_0_1px_rgba(36,31,26,.06)]" />
                 </div>
-                <figcaption className="truncate py-2.5 text-center font-hand text-[1.3rem] leading-none text-ink/75">
+                <figcaption className="truncate py-2 text-center font-hand text-[1.25rem] leading-none text-ink/80">
                   {label}
                 </figcaption>
               </motion.figure>
@@ -260,7 +260,7 @@ export function PhotoLine({ images, className }: { images: ShowcaseImage[]; clas
       </div>
 
       {/* pen note: there's more to see */}
-      <p className="pointer-events-none flex items-center justify-end gap-1 pr-5 font-hand text-lg leading-none text-gold-dark">
+      <p className="pointer-events-none flex items-center justify-end gap-1 pr-5 font-hand text-[1.35rem] leading-none font-semibold text-gold-dark">
         swipe for more
         <svg aria-hidden viewBox="0 0 34 14" className="h-3.5 w-8" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
           <path d="M2 8c9-2 19-3 29-1" />

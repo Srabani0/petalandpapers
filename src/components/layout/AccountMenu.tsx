@@ -19,7 +19,7 @@ export function AccountMenu({
       <Link
         href="/login"
         aria-label="Sign in"
-        className="relative hidden h-10 w-10 items-center justify-center rounded-md text-navy transition-colors hover:bg-cream-dark hover:text-gold-dark sm:inline-flex"
+        className="relative hidden h-11 w-11 items-center justify-center rounded-md text-navy transition-colors hover:bg-cream-dark hover:text-gold-dark sm:inline-flex"
       >
         <User className="h-5 w-5" />
       </Link>

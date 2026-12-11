@@ -53,10 +53,11 @@ export function Hero({
         />
 
         {/*
-          Phones: heading → the photos → words & buttons, so the work is seen
-          before the scroll. Desktop: words on the left, collage on the right.
+          Phones: heading → one line + the two buttons → the photo line, so the
+          first screen has both an action and the work itself. Desktop: words on
+          the left, collage on the right.
         */}
-        <Container className="relative grid gap-7 pt-9 pb-14 [grid-template-areas:'intro'_'art'_'body'] sm:pt-12 md:grid-cols-[1fr_1.08fr] md:gap-x-10 md:gap-y-0 md:pt-16 md:pb-24 md:[grid-template-areas:'intro_art'_'body_art'] lg:gap-x-16 lg:pt-20 lg:pb-28">
+        <Container className="relative grid gap-6 pt-8 pb-12 [grid-template-areas:'intro'_'body'_'art'] sm:pt-12 md:grid-cols-[1fr_1.08fr] md:gap-x-10 md:gap-y-0 md:pt-16 md:pb-24 md:[grid-template-areas:'intro_art'_'body_art'] lg:gap-x-16 lg:pt-20 lg:pb-28">
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
@@ -64,11 +65,12 @@ export function Hero({
             className="flex flex-col [grid-area:intro] md:self-end"
           >
             {/* rubber-stamp label */}
-            <span className="inline-flex w-fit max-w-full -rotate-[1.5deg] items-center gap-2 rounded-[3px] border-[1.5px] border-dashed border-gold/60 px-2.5 py-1 text-[9.5px] leading-snug font-semibold tracking-[0.1em] text-gold-dark uppercase min-[380px]:text-[10.5px] sm:px-3 sm:text-[11px] sm:tracking-[0.2em]">
+            {/* phones skip it: the headline already says "handmade", and the label would be tiny */}
+            <span className="hidden w-fit max-w-full -rotate-[1.5deg] items-center gap-2 rounded-[3px] border-[1.5px] border-dashed border-gold/60 px-3 py-1 text-[11px] leading-snug font-semibold tracking-[0.2em] text-gold-dark uppercase sm:inline-flex">
               {eyebrowText}
             </span>
 
-            <h1 className="mt-5 font-display text-[2.15rem] leading-[1.06] sm:mt-6 text-navy sm:text-5xl lg:text-[3.6rem]">
+            <h1 className="font-display text-[2.15rem] leading-[1.06] text-navy sm:mt-6 sm:text-5xl lg:text-[3.6rem]">
               {headingLine}
               <br />
               <span className="relative inline-block pb-2 font-script text-[2.7rem] leading-tight text-gold-dark sm:text-6xl lg:text-[4.4rem]">
@@ -115,27 +117,31 @@ export function Hero({
             transition={{ duration: 0.6, delay: 0.15, ease: "easeOut" }}
             className="flex flex-col [grid-area:body] md:self-start"
           >
-            <p className="max-w-[30rem] text-[15px] leading-relaxed text-ink/75 sm:text-base md:mt-6">
+            {/* Phones get one short, readable line; the full story is for larger screens. */}
+            <p className="-mt-1 text-[15.5px] leading-snug font-medium text-ink/85 sm:hidden">
+              Handmade bouquets that never wilt, personalised for them.
+            </p>
+            <p className="hidden max-w-[30rem] text-base leading-relaxed text-ink/85 sm:block md:mt-6">
               {description}
             </p>
 
-            <div className="mt-7 flex flex-col items-stretch gap-4 pr-1 min-[420px]:flex-row min-[420px]:flex-wrap min-[420px]:items-center min-[420px]:gap-x-7 sm:mt-8">
+            <div className="mt-5 grid grid-cols-2 gap-3 pr-1 sm:mt-8 sm:flex sm:flex-wrap sm:items-center sm:gap-x-7 sm:gap-y-4">
               {/* letterpress-style button: a hard offset shadow that "presses" on hover */}
               <Link
                 href={primaryCtaHref}
-                className="rounded-[6px] border-[1.5px] border-navy bg-navy px-7 py-3.5 text-center text-sm font-semibold tracking-wide text-cream shadow-[4px_4px_0_0_var(--color-gold)] transition-[transform,box-shadow] duration-150 hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_var(--color-gold)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold active:translate-x-[4px] active:translate-y-[4px] active:shadow-none"
+                className="flex items-center justify-center rounded-[6px] border-[1.5px] border-navy bg-navy px-3 py-3 text-center text-[13.5px] sm:px-7 sm:py-3.5 sm:text-sm font-semibold tracking-wide text-cream shadow-[4px_4px_0_0_var(--color-gold)] transition-[transform,box-shadow] duration-150 hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_var(--color-gold)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold active:translate-x-[4px] active:translate-y-[4px] active:shadow-none"
               >
                 {primaryCtaLabel}
               </Link>
               <Link
                 href={secondaryCtaHref}
-                className="group relative inline-flex items-center justify-center gap-1.5 self-center py-1 text-sm font-semibold text-navy min-[420px]:self-auto"
+                className="group relative inline-flex items-center justify-center gap-1.5 rounded-[6px] border-[1.5px] border-navy/70 bg-paper/60 px-3 py-3 text-center text-[13.5px] font-semibold text-navy sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:py-1 sm:text-sm"
               >
                 {secondaryCtaLabel}
                 <svg
                   aria-hidden
                   viewBox="0 0 34 14"
-                  className="h-3.5 w-8 text-gold-dark transition-transform duration-200 group-hover:translate-x-1"
+                  className="hidden h-3.5 w-8 shrink-0 text-gold-dark transition-transform sm:block duration-200 group-hover:translate-x-1"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="1.6"
@@ -146,12 +152,12 @@ export function Hero({
                 </svg>
                 <span
                   aria-hidden
-                  className="absolute right-9 -bottom-0.5 left-0 h-px origin-left scale-x-0 bg-gold-dark transition-transform duration-200 group-hover:scale-x-100"
+                  className="absolute right-9 -bottom-0.5 left-0 hidden h-px origin-left scale-x-0 sm:block bg-gold-dark transition-transform duration-200 group-hover:scale-x-100"
                 />
               </Link>
             </div>
 
-            <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-2 text-[10px] font-medium tracking-[0.1em] text-muted uppercase min-[420px]:justify-start sm:mt-10 sm:gap-x-3 sm:text-[11px] sm:tracking-[0.14em]">
+            <ul className="mt-10 hidden flex-wrap items-center gap-x-3 gap-y-2 text-[11px] font-medium tracking-[0.14em] text-muted uppercase sm:flex">
               {PROMISES.map((promise, i) => (
                 <li key={promise} className="flex items-center gap-3">
                   {i > 0 ? (

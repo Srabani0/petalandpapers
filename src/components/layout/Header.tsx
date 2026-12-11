@@ -73,14 +73,14 @@ export function Header({
           ))}
         </nav>
 
-        <div className="flex items-center gap-1 sm:gap-2">
+        <div className="flex items-center gap-0.5 sm:gap-2">
           <IconButton href="/shop" label="Search">
             <Search className="h-5 w-5" />
           </IconButton>
           <IconButton href="/wishlist" label="Wishlist" className="hidden sm:inline-flex">
             <Heart className="h-5 w-5" />
             {wishlistCount > 0 ? (
-              <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-gold text-[10px] font-semibold text-cream">
+              <span className="absolute top-0.5 right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-gold text-[10px] font-semibold text-cream">
                 {wishlistCount > 9 ? "9+" : wishlistCount}
               </span>
             ) : null}
@@ -94,7 +94,7 @@ export function Header({
           <IconButton href="/cart" label="Cart">
             <ShoppingBag className="h-5 w-5" />
             {cartCount > 0 ? (
-              <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-gold text-[10px] font-semibold text-cream">
+              <span className="absolute top-0.5 right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-gold text-[10px] font-semibold text-cream">
                 {cartCount > 9 ? "9+" : cartCount}
               </span>
             ) : null}
@@ -103,7 +103,7 @@ export function Header({
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            className="ml-1 inline-flex h-10 w-10 items-center justify-center rounded-md text-navy hover:bg-cream-dark lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-md text-navy hover:bg-cream-dark sm:ml-1 lg:hidden"
             aria-label="Toggle menu"
             aria-expanded={mobileOpen}
           >
@@ -175,7 +175,7 @@ function IconButton({
       href={href}
       aria-label={label}
       className={cn(
-        "relative inline-flex h-10 w-10 items-center justify-center rounded-md text-navy transition-colors hover:bg-cream-dark hover:text-gold-dark",
+        "relative inline-flex h-11 w-11 items-center justify-center rounded-md text-navy transition-colors hover:bg-cream-dark hover:text-gold-dark",
         className,
       )}
     >
