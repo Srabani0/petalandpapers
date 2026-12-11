@@ -35,9 +35,15 @@ export function HeroImageManager({
       const formData = new FormData();
       formData.append("file", compressed);
       const res = await fetch("/api/admin/hero/images", { method: "POST", body: formData });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(data.error ?? "Upload failed.");
+        setError(
+          res.status === 401 || res.status === 403
+            ? "Your session has expired. Please refresh the page and sign in again."
+            : res.status === 413
+              ? "This photo is too large to upload. Please try a smaller one."
+              : (data.error ?? "Upload failed."),
+        );
         return;
       }
       router.refresh();
@@ -63,7 +69,9 @@ export function HeroImageManager({
   return (
     <div>
       <p className="text-sm text-muted">
-        These photos appear in the homepage bouquet showcase, in order. Add up to {max}.
+        These photos appear in the homepage bouquet showcase, in order. Add up to {max}. Any
+        size or shape works: large photos are resized automatically, and the homepage crops
+        each one to a square.
       </p>
       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {images.map((image) => (
@@ -95,7 +103,7 @@ export function HeroImageManager({
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/jpeg,image/png,image/webp,image/avif"
+              accept="image/*,.heic,.heif"
               onChange={handleFileChange}
               disabled={uploading}
               className="hidden"

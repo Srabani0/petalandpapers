@@ -35,6 +35,10 @@ export async function POST(request: Request) {
       },
     });
 
+    // Keep this row the most recently touched one, so getHeroContent() goes
+    // on picking it everywhere.
+    await prisma.heroContent.update({ where: { id: content.id }, data: { updatedAt: new Date() } });
+
     return NextResponse.json({ image }, { status: 201 });
   } catch (error) {
     if (error instanceof CloudinaryNotConfiguredError) {
