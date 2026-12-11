@@ -1,10 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { ArrowRight, Flower2, Sparkles } from "lucide-react";
+import { MotionConfig, motion } from "framer-motion";
 import { Container } from "@/components/ui/Container";
 import { BouquetShowcase, type ShowcaseImage } from "@/components/home/BouquetShowcase";
+
+// Paper fibre: fractal noise, tinted warm and multiplied over the ground.
+const PAPER_GRAIN = `url("data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .36  0 0 0 0 .25  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>`,
+)}")`;
+
+const PROMISES = ["Handmade to order", "Personalized", "Packed with care"];
 
 export function Hero({
   eyebrowText,
@@ -28,101 +34,141 @@ export function Hero({
   showcaseImages: ShowcaseImage[];
 }) {
   return (
-    <section
-      aria-label="Hero"
-      className="relative overflow-hidden bg-gradient-to-b from-blush-light/50 via-cream to-cream"
-    >
-      {/* very low-opacity decorative corner florals */}
-      <Flower2
-        aria-hidden
-        strokeWidth={0.75}
-        className="pointer-events-none absolute -top-10 -left-10 h-56 w-56 rotate-[-15deg] text-gold/10 sm:h-72 sm:w-72"
-      />
-      <Flower2
-        aria-hidden
-        strokeWidth={0.75}
-        className="pointer-events-none absolute -right-12 -bottom-16 h-64 w-64 rotate-[20deg] text-blush-dark/10 sm:h-80 sm:w-80"
-      />
+    <MotionConfig reducedMotion="user">
+      <section aria-label="Hero" className="relative overflow-hidden bg-[#f6eedf]">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-[0.28] mix-blend-multiply"
+          style={{ backgroundImage: PAPER_GRAIN }}
+        />
+        {/* faint ruled lines on the left, like the page of a notebook */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 left-0 hidden w-1/2 opacity-[0.35] md:block"
+          style={{
+            backgroundImage:
+              "repeating-linear-gradient(to bottom, transparent 0 35px, rgba(138,154,135,.35) 35px 36px)",
+            maskImage: "linear-gradient(to right, black 40%, transparent)",
+          }}
+        />
 
-      {/* slow-drifting background blobs */}
-      <motion.div
-        aria-hidden
-        animate={{ x: [0, 24, 0], y: [0, -18, 0] }}
-        transition={{ duration: 24, repeat: Infinity, ease: "easeInOut" }}
-        className="pointer-events-none absolute -top-24 -right-24 h-96 w-96 rounded-full bg-blush/25 blur-3xl"
-      />
-      <motion.div
-        aria-hidden
-        animate={{ x: [0, -20, 0], y: [0, 16, 0] }}
-        transition={{ duration: 28, repeat: Infinity, ease: "easeInOut", delay: 1.2 }}
-        className="pointer-events-none absolute -bottom-32 -left-24 h-96 w-96 rounded-full bg-gold/15 blur-3xl"
-      />
-
-      {/* subtle paper texture */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,var(--color-ink)_1px,transparent_0)] opacity-[0.03] [background-size:22px_22px]" />
-
-      <Container className="relative grid items-center gap-10 py-10 sm:py-14 md:grid-cols-[2fr_3fr] md:gap-12 md:py-16 lg:py-20">
-        <motion.div
-          initial={{ opacity: 0, x: -32 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.7, ease: "easeOut" }}
-          className="flex flex-col"
-        >
-          <span className="inline-flex w-fit items-center gap-2 rounded-full border border-blush-dark/30 bg-blush/30 px-4 py-1.5 text-xs font-semibold tracking-wide text-gold-dark">
-            <Sparkles className="h-3.5 w-3.5" />
-            {eyebrowText}
-          </span>
-
-          <h1 className="mt-5 font-display text-3xl leading-[1.08] text-navy sm:text-4xl lg:text-5xl">
-            {headingLine}
-            <br />
-            <span className="font-script text-4xl leading-tight text-gold-dark sm:text-5xl lg:text-6xl">
-              {headingScript}
+        <Container className="relative grid items-center gap-14 pt-12 pb-20 sm:pt-14 md:grid-cols-[1fr_1.08fr] md:gap-10 md:pt-16 md:pb-24 lg:gap-16 lg:pt-20 lg:pb-28">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+            className="flex flex-col"
+          >
+            {/* rubber-stamp label */}
+            <span className="inline-flex w-fit -rotate-[1.5deg] items-center gap-2 rounded-[3px] border-[1.5px] border-dashed border-gold/60 px-3 py-1 text-[10.5px] font-semibold tracking-[0.13em] text-gold-dark uppercase sm:text-[11px] sm:tracking-[0.2em]">
+              {eyebrowText}
             </span>
-          </h1>
 
-          <div className="mt-4 flex items-center gap-3" aria-hidden>
-            <span className="h-px w-10 bg-gold/50" />
-            <Flower2 className="h-4 w-4 text-blush-dark" strokeWidth={1.5} />
-            <span className="h-px w-10 bg-gold/50" />
-          </div>
+            <h1 className="mt-6 font-display text-[2.15rem] leading-[1.06] text-navy sm:text-5xl lg:text-[3.6rem]">
+              {headingLine}
+              <br />
+              <span className="relative inline-block pb-2 font-script text-[2.7rem] leading-tight text-gold-dark sm:text-6xl lg:text-[4.4rem]">
+                {headingScript}
+                {/* hand-drawn underline, drawn in as the page loads */}
+                <svg
+                  aria-hidden
+                  viewBox="0 0 300 22"
+                  preserveAspectRatio="none"
+                  className="absolute -bottom-1 left-[2%] h-[0.32em] w-[96%] text-blush-dark"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                >
+                  <motion.path
+                    d="M3 14C48 6 104 4 158 8s96 6 138-3"
+                    strokeWidth="3.2"
+                    initial={{ pathLength: 0 }}
+                    animate={{ pathLength: 1 }}
+                    transition={{ duration: 0.9, delay: 0.55, ease: "easeInOut" }}
+                  />
+                  <motion.path
+                    d="M22 19c50-6 120-7 190-4"
+                    strokeWidth="1.8"
+                    opacity=".6"
+                    initial={{ pathLength: 0 }}
+                    animate={{ pathLength: 1 }}
+                    transition={{ duration: 0.6, delay: 1.25, ease: "easeInOut" }}
+                  />
+                </svg>
+              </span>
+            </h1>
 
-          <p className="mt-4 max-w-md text-sm leading-relaxed text-muted sm:text-base">
-            {description}
-          </p>
+            <p className="mt-6 max-w-[30rem] text-[15px] leading-relaxed text-ink/75 sm:text-base">
+              {description}
+            </p>
 
-          <div className="mt-6 flex flex-wrap items-center gap-4">
-            <Link
-              href={primaryCtaHref}
-              className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-gold to-gold-dark px-7 py-3 text-sm font-semibold tracking-wide text-cream shadow-lg shadow-gold/25 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-gold/35"
-            >
-              {primaryCtaLabel}
-              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-            </Link>
-            <Link
-              href={secondaryCtaHref}
-              className="inline-flex items-center gap-2 rounded-full border border-navy/20 bg-paper/60 px-5 py-2.5 text-sm font-medium text-navy backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-gold hover:text-gold-dark"
-            >
-              {secondaryCtaLabel}
-            </Link>
-          </div>
+            <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
+              {/* letterpress-style button: a hard offset shadow that "presses" on hover */}
+              <Link
+                href={primaryCtaHref}
+                className="rounded-[6px] border-[1.5px] border-navy bg-navy px-7 py-3 text-sm font-semibold tracking-wide text-cream shadow-[4px_4px_0_0_var(--color-gold)] transition-[transform,box-shadow] duration-150 hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_var(--color-gold)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold active:translate-x-[4px] active:translate-y-[4px] active:shadow-none"
+              >
+                {primaryCtaLabel}
+              </Link>
+              <Link
+                href={secondaryCtaHref}
+                className="group relative inline-flex items-center gap-1.5 py-1 text-sm font-semibold text-navy"
+              >
+                {secondaryCtaLabel}
+                <svg
+                  aria-hidden
+                  viewBox="0 0 34 14"
+                  className="h-3.5 w-8 text-gold-dark transition-transform duration-200 group-hover:translate-x-1"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                >
+                  <path d="M2 8c9-2 19-3 29-1" />
+                  <path d="M25 2.5c2.4 1.6 4.4 2.9 6 4.6-2 1.4-4 2.8-5.6 4.6" />
+                </svg>
+                <span
+                  aria-hidden
+                  className="absolute right-9 -bottom-0.5 left-0 h-px origin-left scale-x-0 bg-gold-dark transition-transform duration-200 group-hover:scale-x-100"
+                />
+              </Link>
+            </div>
 
-          <dl className="mt-8 grid max-w-md grid-cols-3 gap-6 border-t border-border pt-5">
-            {[
-              ["Handmade", "to order"],
-              ["Personalized", "every detail"],
-              ["Packaged", "with care"],
-            ].map(([top, bottom]) => (
-              <div key={top}>
-                <dt className="font-display text-base text-navy sm:text-lg">{top}</dt>
-                <dd className="text-xs text-muted">{bottom}</dd>
-              </div>
-            ))}
-          </dl>
-        </motion.div>
+            <ul className="mt-10 flex flex-wrap items-center gap-x-3 gap-y-2 text-[11px] font-medium tracking-[0.14em] text-muted uppercase">
+              {PROMISES.map((promise, i) => (
+                <li key={promise} className="flex items-center gap-3">
+                  {i > 0 ? (
+                    <svg aria-hidden viewBox="0 0 12 12" className="h-2.5 w-2.5 text-blush-dark">
+                      <path
+                        d="M6 1v10M1.5 3.5l9 5M10.5 3.5l-9 5"
+                        stroke="currentColor"
+                        strokeWidth="1.4"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  ) : null}
+                  {promise}
+                </li>
+              ))}
+            </ul>
+          </motion.div>
 
-        <BouquetShowcase images={showcaseImages} />
-      </Container>
-    </section>
+          <BouquetShowcase images={showcaseImages} />
+        </Container>
+
+        {/* torn-paper bottom edge into the next section */}
+        <svg
+          aria-hidden
+          viewBox="0 0 1440 28"
+          preserveAspectRatio="none"
+          className="absolute inset-x-0 -bottom-px h-4 w-full text-[#fefbf5] sm:h-6"
+        >
+          <path
+            fill="currentColor"
+            d="M0 14 32 9l29 7 41-9 23 6 38-4 27 8 46-10 31 7 22-3 44 6 35-8 29 4 51-5 18 7 40-6 33 5 27-9 49 8 24-3 37 5 31-7 45 6 21-4 39 7 34-9 26 5 48-4 30 6 22-6 43 8 36-7 28 4 47-6 25 7 33-5 41 4 24-6 38 8 29-5 44 4 23-6 36 7 30-3V28H0Z"
+          />
+        </svg>
+      </section>
+    </MotionConfig>
   );
 }

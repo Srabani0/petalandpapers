@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Playfair_Display, Inter, Dancing_Script } from "next/font/google";
+import { Playfair_Display, Inter, Dancing_Script, Caveat } from "next/font/google";
 import "./globals.css";
 import { SiteChrome } from "@/components/layout/SiteChrome";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -25,6 +25,14 @@ const dancingScript = Dancing_Script({
   variable: "--font-cursive",
   subsets: ["latin"],
   weight: ["600", "700"],
+});
+
+// Pen-on-paper handwriting for small notes and captions (the hero's margin
+// notes, polaroid captions) — looser and more personal than the script face.
+const caveat = Caveat({
+  variable: "--font-pen",
+  subsets: ["latin"],
+  weight: ["500", "600"],
 });
 
 export const metadata: Metadata = {
@@ -95,7 +103,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en-IN"
-      className={`${playfair.variable} ${inter.variable} ${dancingScript.variable} h-full antialiased`}
+      className={`${playfair.variable} ${inter.variable} ${dancingScript.variable} ${caveat.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-cream text-ink">
         <JsonLd data={[organizationJsonLd(), websiteJsonLd()]} />
