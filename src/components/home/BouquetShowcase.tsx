@@ -215,28 +215,6 @@ export function PhotoLine({ images, className }: { images: ShowcaseImage[]; clas
   return (
     <div className={cn("relative -mx-4 sm:-mx-6", className)}>
       <div className="flex snap-x snap-mandatory scroll-px-4 overflow-x-auto overscroll-x-contain px-4 pt-1 pb-5 [scrollbar-width:none] sm:scroll-px-6 sm:px-6 [&::-webkit-scrollbar]:hidden">
-        {/* the kraft tag, tied on first */}
-        <div className="relative w-[88px] shrink-0 snap-start pt-3">
-          <TwineSpan />
-          <motion.div
-            aria-hidden
-            initial={{ rotate: -14 }}
-            animate={{ rotate: [-14, 6, -6, -3] }}
-            transition={{ duration: 1.8, delay: 0.5, ease: "easeOut" }}
-            style={{ transformOrigin: "50% 4%" }}
-            className="relative mx-auto mt-[-2px] w-[60px]"
-          >
-            <svg viewBox="0 0 80 150" className="w-full drop-shadow-[0_5px_6px_rgba(36,31,26,.22)]">
-              <path d="M40 0v22" stroke={TWINE} strokeWidth="1.8" strokeLinecap="round" />
-              <path d="M22 30 39 21l18 9.5 1 111c-12 1.2-26 1-37.6-.3Z" fill="#d9b88f" stroke="#b8925f" strokeWidth="1" />
-              <circle cx="39.5" cy="33" r="3.6" fill="#fdf7eb" stroke="#b8925f" strokeWidth="1" />
-            </svg>
-            <span className="absolute inset-x-0 top-[56%] flex -rotate-90 justify-center font-hand text-[15px] leading-none whitespace-nowrap text-[#6b4a2b]">
-              made just for you
-            </span>
-          </motion.div>
-        </div>
-
         {SWAY.map((sway, i) => {
           const image = images[i] ?? null;
           const fallback = FALLBACK_FLOWERS[i % FALLBACK_FLOWERS.length];
