@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { HandHeart, Leaf, Sparkles } from "lucide-react";
 import { Container, Section } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -37,13 +37,7 @@ export default function AboutPage() {
     <>
       <Section className="pb-0">
         <Container className="flex flex-col items-center gap-6 text-center">
-          <Image
-            src="/brand/logo-mark.png"
-            alt="Petal & Papers"
-            width={72}
-            height={72}
-            className="h-18 w-18 rounded-full object-cover"
-          />
+          <BrandLogo variant="full" priority className="h-40 sm:h-48" />
           <h1 className="max-w-2xl font-display text-4xl text-navy sm:text-5xl">
             Handcrafted gifts, made from the heart.
           </h1>

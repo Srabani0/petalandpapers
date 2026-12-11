@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
@@ -51,15 +51,8 @@ export function AdminSidebar({ adminName }: { adminName: string }) {
   return (
     <>
       <div className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-paper/95 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 backdrop-blur lg:hidden">
-        <Link href="/" className="flex items-center gap-2">
-          <Image
-            src="/brand/logo-mark.png"
-            alt="Petal & Papers"
-            width={28}
-            height={28}
-            className="h-7 w-7 rounded-full object-cover"
-          />
-          <span className="font-display text-base text-navy">Petal &amp; Papers</span>
+        <Link href="/" aria-label="Petal & Papers — home" className="flex items-center gap-2">
+          <BrandLogo variant="lockup" className="h-9" />
           <span className="rounded-full bg-navy px-2 py-0.5 text-[10px] font-semibold tracking-wide text-cream uppercase">Admin</span>
         </Link>
         <button
@@ -88,15 +81,8 @@ export function AdminSidebar({ adminName }: { adminName: string }) {
         )}
       >
         <div className="flex items-center justify-between gap-2.5 border-b border-border px-6 py-5">
-          <Link href="/" className="flex items-center gap-2.5">
-            <Image
-              src="/brand/logo-mark.png"
-              alt="Petal & Papers"
-              width={32}
-              height={32}
-              className="h-8 w-8 rounded-full object-cover"
-            />
-            <span className="font-display text-lg text-navy">Petal &amp; Papers</span>
+          <Link href="/" aria-label="Petal & Papers — home" className="flex items-center">
+            <BrandLogo variant="lockup" className="h-11" />
           </Link>
           <button
             type="button"

@@ -54,7 +54,9 @@ describe("contact email HTML", () => {
       message: "<script>steal()</script>",
     });
     expect(html).not.toContain("<script>");
-    expect(html).not.toContain("<img");
+    // The only real <img> is our own logo in the email header.
+    expect(html).not.toContain("<img src=x");
+    expect(html.match(/<img /g)).toHaveLength(1);
     expect(html).not.toContain("<b>Topic</b>");
     expect(html).toContain("&lt;script&gt;steal()&lt;/script&gt;");
   });

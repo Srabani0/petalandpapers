@@ -23,7 +23,8 @@ export const SITE = {
   locale: "en_IN",
   country: "IN",
   currency: "INR",
-  logoPath: "/brand/logo-mark.png",
+  /** Square icon on cream (Google org logo, app icons). Regenerate with npm run brand:assets. */
+  logoPath: "/brand/icon-512.png",
   logoFullPath: "/brand/logo-full.png",
   themeColor: "#1e2a4a",
   keywords: [

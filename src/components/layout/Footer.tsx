@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import Link from "next/link";
 import { Mail, MapPin, Phone, Globe } from "lucide-react";
 import { Container } from "@/components/ui/Container";
@@ -75,15 +75,8 @@ export function Footer() {
     <footer className="mt-auto border-t border-border bg-cream-dark">
       <Container className="grid gap-10 py-12 sm:grid-cols-2 sm:py-14 lg:grid-cols-4">
         <div className="lg:col-span-2">
-          <Link href="/" className="flex items-center gap-2.5">
-            <Image
-              src="/brand/logo-mark.png"
-              alt="Petal & Papers"
-              width={40}
-              height={40}
-              className="h-10 w-10 rounded-full object-cover"
-            />
-            <span className="font-display text-xl text-navy">Petal &amp; Papers</span>
+          <Link href="/" aria-label="Petal & Papers — home" className="inline-block">
+            <BrandLogo variant="full" className="h-28 sm:h-32" />
           </Link>
           <p className="mt-4 max-w-sm text-sm text-muted">
             Handcrafted gifts, made from the heart. Scrapbooks, explosion boxes,

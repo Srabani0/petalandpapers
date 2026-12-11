@@ -19,7 +19,8 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
         }}
       >
         <div style={{ maxWidth: 420 }}>
-          <p style={{ fontSize: 40, margin: 0 }}>🌸</p>
+          {/* eslint-disable-next-line @next/next/no-img-element -- plain markup: this page can't rely on the app */}
+          <img src="/brand/logo-icon.png" alt="" width={88} height={88} style={{ display: "inline-block" }} />
           <h1 style={{ fontSize: 26, margin: "16px 0 8px" }}>Petal &amp; Papers will be right back</h1>
           <p style={{ color: "#7a756c", fontFamily: "system-ui, sans-serif", lineHeight: 1.5 }}>
             Something went wrong on our side. Please try again in a moment.

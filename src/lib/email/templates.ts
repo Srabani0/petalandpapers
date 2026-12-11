@@ -1,9 +1,11 @@
+import { getAppUrl } from "@/lib/app-url";
+
 function baseTemplate(title: string, bodyHtml: string) {
   return `
   <div style="font-family: Georgia, 'Times New Roman', serif; background: #faf6ee; padding: 32px 16px;">
     <div style="max-width: 480px; margin: 0 auto; background: #fffdf8; border: 1px solid #e4dcc8; border-radius: 12px; overflow: hidden;">
-      <div style="background: #1e2a4a; padding: 24px; text-align: center;">
-        <span style="color: #faf6ee; font-size: 20px; letter-spacing: 0.05em;">Petal &amp; Papers</span>
+      <div style="background: #fdf7eb; padding: 24px 24px 16px; text-align: center; border-bottom: 1px solid #e4dcc8;">
+        <img src="${getAppUrl()}/brand/logo-email.png" width="220" height="154" alt="Petal &amp; Papers" style="display: inline-block; width: 220px; height: auto; border: 0;" />
       </div>
       <div style="padding: 32px 28px; color: #241f1a;">
         <h1 style="font-size: 20px; margin: 0 0 16px; color: #1e2a4a;">${title}</h1>

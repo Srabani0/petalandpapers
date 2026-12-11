@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
 import { Card, CardBody } from "@/components/ui/Card";
@@ -17,14 +17,8 @@ export function AuthCard({
   return (
     <Container className="flex min-h-[70vh] items-center justify-center py-16">
       <div className="w-full max-w-md">
-        <Link href="/" className="mb-8 flex flex-col items-center gap-2">
-          <Image
-            src="/brand/logo-mark.png"
-            alt="Petal & Papers"
-            width={48}
-            height={48}
-            className="h-12 w-12 rounded-full object-cover"
-          />
+        <Link href="/" aria-label="Petal & Papers — home" className="mb-6 flex justify-center">
+          <BrandLogo variant="full" priority className="h-28 sm:h-32" />
         </Link>
 
         <Card>

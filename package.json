@@ -12,6 +12,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "db:seed:studio": "tsx prisma/seed-studio.ts",
+    "brand:assets": "tsx scripts/brand-assets.ts",
     "studio:library": "tsx scripts/studio-library/generate.ts",
     "studio:library:3d": "tsx scripts/studio-library/fluent3d.ts",
     "studio:library:chenille": "tsx scripts/studio-library/pipecleaner.ts",

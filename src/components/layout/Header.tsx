@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu, X, Search, Heart, ShoppingBag, Package, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -54,18 +54,8 @@ export function Header({
       </div>
 
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:h-16 sm:px-6 lg:h-20 lg:px-8">
-        <Link href="/" className="flex items-center gap-2.5 shrink-0">
-          <Image
-            src="/brand/logo-mark.png"
-            alt=""
-            width={44}
-            height={44}
-            className="h-9 w-9 rounded-full object-cover lg:h-11 lg:w-11"
-            priority
-          />
-          <span className="font-display text-lg text-navy sm:text-xl lg:text-2xl">
-            Petal &amp; Papers
-          </span>
+        <Link href="/" aria-label="Petal & Papers — home" className="flex shrink-0 items-center">
+          <BrandLogo variant="lockup" priority className="h-11 sm:h-12 lg:h-[60px]" />
         </Link>
 
         <nav className="hidden items-center gap-8 lg:flex">
