@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { MotionConfig, motion } from "framer-motion";
 import { Container } from "@/components/ui/Container";
-import { BouquetShowcase, type ShowcaseImage } from "@/components/home/BouquetShowcase";
+import { BouquetShowcase, PhotoLine, type ShowcaseImage } from "@/components/home/BouquetShowcase";
 
 // Paper fibre: fractal noise, tinted warm and multiplied over the ground.
 const PAPER_GRAIN = `url("data:image/svg+xml,${encodeURIComponent(
@@ -52,19 +52,23 @@ export function Hero({
           }}
         />
 
-        <Container className="relative grid items-center gap-14 pt-12 pb-20 sm:pt-14 md:grid-cols-[1fr_1.08fr] md:gap-10 md:pt-16 md:pb-24 lg:gap-16 lg:pt-20 lg:pb-28">
+        {/*
+          Phones: heading → the photos → words & buttons, so the work is seen
+          before the scroll. Desktop: words on the left, collage on the right.
+        */}
+        <Container className="relative grid gap-7 pt-9 pb-14 [grid-template-areas:'intro'_'art'_'body'] sm:pt-12 md:grid-cols-[1fr_1.08fr] md:gap-x-10 md:gap-y-0 md:pt-16 md:pb-24 md:[grid-template-areas:'intro_art'_'body_art'] lg:gap-x-16 lg:pt-20 lg:pb-28">
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: "easeOut" }}
-            className="flex flex-col"
+            className="flex flex-col [grid-area:intro] md:self-end"
           >
             {/* rubber-stamp label */}
-            <span className="inline-flex w-fit -rotate-[1.5deg] items-center gap-2 rounded-[3px] border-[1.5px] border-dashed border-gold/60 px-3 py-1 text-[10.5px] font-semibold tracking-[0.13em] text-gold-dark uppercase sm:text-[11px] sm:tracking-[0.2em]">
+            <span className="inline-flex w-fit max-w-full -rotate-[1.5deg] items-center gap-2 rounded-[3px] border-[1.5px] border-dashed border-gold/60 px-2.5 py-1 text-[9.5px] leading-snug font-semibold tracking-[0.1em] text-gold-dark uppercase min-[380px]:text-[10.5px] sm:px-3 sm:text-[11px] sm:tracking-[0.2em]">
               {eyebrowText}
             </span>
 
-            <h1 className="mt-6 font-display text-[2.15rem] leading-[1.06] text-navy sm:text-5xl lg:text-[3.6rem]">
+            <h1 className="mt-5 font-display text-[2.15rem] leading-[1.06] sm:mt-6 text-navy sm:text-5xl lg:text-[3.6rem]">
               {headingLine}
               <br />
               <span className="relative inline-block pb-2 font-script text-[2.7rem] leading-tight text-gold-dark sm:text-6xl lg:text-[4.4rem]">
@@ -98,21 +102,34 @@ export function Hero({
               </span>
             </h1>
 
-            <p className="mt-6 max-w-[30rem] text-[15px] leading-relaxed text-ink/75 sm:text-base">
+          </motion.div>
+
+          <div className="min-w-0 [grid-area:art] md:self-center">
+            <PhotoLine images={showcaseImages} className="md:hidden" />
+            <BouquetShowcase images={showcaseImages} className="hidden md:block" />
+          </div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.15, ease: "easeOut" }}
+            className="flex flex-col [grid-area:body] md:self-start"
+          >
+            <p className="max-w-[30rem] text-[15px] leading-relaxed text-ink/75 sm:text-base md:mt-6">
               {description}
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
+            <div className="mt-7 flex flex-col items-stretch gap-4 pr-1 min-[420px]:flex-row min-[420px]:flex-wrap min-[420px]:items-center min-[420px]:gap-x-7 sm:mt-8">
               {/* letterpress-style button: a hard offset shadow that "presses" on hover */}
               <Link
                 href={primaryCtaHref}
-                className="rounded-[6px] border-[1.5px] border-navy bg-navy px-7 py-3 text-sm font-semibold tracking-wide text-cream shadow-[4px_4px_0_0_var(--color-gold)] transition-[transform,box-shadow] duration-150 hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_var(--color-gold)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold active:translate-x-[4px] active:translate-y-[4px] active:shadow-none"
+                className="rounded-[6px] border-[1.5px] border-navy bg-navy px-7 py-3.5 text-center text-sm font-semibold tracking-wide text-cream shadow-[4px_4px_0_0_var(--color-gold)] transition-[transform,box-shadow] duration-150 hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_var(--color-gold)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold active:translate-x-[4px] active:translate-y-[4px] active:shadow-none"
               >
                 {primaryCtaLabel}
               </Link>
               <Link
                 href={secondaryCtaHref}
-                className="group relative inline-flex items-center gap-1.5 py-1 text-sm font-semibold text-navy"
+                className="group relative inline-flex items-center justify-center gap-1.5 self-center py-1 text-sm font-semibold text-navy min-[420px]:self-auto"
               >
                 {secondaryCtaLabel}
                 <svg
@@ -134,7 +151,7 @@ export function Hero({
               </Link>
             </div>
 
-            <ul className="mt-10 flex flex-wrap items-center gap-x-3 gap-y-2 text-[11px] font-medium tracking-[0.14em] text-muted uppercase">
+            <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-2 text-[10px] font-medium tracking-[0.1em] text-muted uppercase min-[420px]:justify-start sm:mt-10 sm:gap-x-3 sm:text-[11px] sm:tracking-[0.14em]">
               {PROMISES.map((promise, i) => (
                 <li key={promise} className="flex items-center gap-3">
                   {i > 0 ? (
@@ -152,8 +169,6 @@ export function Hero({
               ))}
             </ul>
           </motion.div>
-
-          <BouquetShowcase images={showcaseImages} />
         </Container>
 
         {/* torn-paper bottom edge into the next section */}

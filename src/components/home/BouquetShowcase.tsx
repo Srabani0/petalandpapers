@@ -40,7 +40,7 @@ type Slot = {
 // Hand-placed, deliberately uneven: no two angles or overlaps alike.
 const SLOTS: Slot[] = [
   { box: "left-[17%] top-[5%] w-[49%]", rotate: -4.5, z: 10, tape: { pos: "left-[30%] -top-3 w-[42%]", rotate: -3, pattern: 0 } },
-  { box: "right-[1%] top-[13%] w-[35%]", rotate: 5.5, z: 20, tape: { pos: "-right-4 top-1 w-[46%]", rotate: 38, pattern: 1 } },
+  { box: "right-[1%] top-[8%] w-[35%]", rotate: 5.5, z: 20, tape: { pos: "-right-4 top-1 w-[46%]", rotate: 38, pattern: 1 } },
   { box: "left-[0%] bottom-[3%] w-[37%]", rotate: 2.5, z: 30, tape: { pos: "-left-4 top-0 w-[44%]", rotate: -36, pattern: 3 } },
   { box: "right-[9%] bottom-[0%] w-[33%]", rotate: -7, z: 40, tape: { pos: "left-[28%] -top-3 w-[44%]", rotate: 4, pattern: 2 } },
 ];
@@ -52,9 +52,9 @@ function caption(alt: string) {
   return words.length > 3 ? `${short}…` : short;
 }
 
-export function BouquetShowcase({ images }: { images: ShowcaseImage[] }) {
+export function BouquetShowcase({ images, className }: { images: ShowcaseImage[]; className?: string }) {
   return (
-    <div className="relative mx-auto aspect-[6/5] w-full max-w-[580px]">
+    <div className={cn("relative mx-auto aspect-square w-full max-w-[560px]", className)}>
       {/* pencil doodle: a little sprig sketched in the corner of the page */}
       <svg
         aria-hidden
@@ -102,7 +102,7 @@ export function BouquetShowcase({ images }: { images: ShowcaseImage[] }) {
             />
 
             <div
-              className="relative aspect-square w-full overflow-hidden"
+              className="relative aspect-[4/5] w-full overflow-hidden"
               style={image ? undefined : { background: fallback.bg }}
             >
               <Image
@@ -111,7 +111,7 @@ export function BouquetShowcase({ images }: { images: ShowcaseImage[] }) {
                 fill
                 priority={i === 0}
                 sizes="(min-width: 768px) 280px, 46vw"
-                className={image ? "object-cover" : "object-contain p-[12%]"}
+                className={image ? "object-cover object-[50%_42%]" : "object-contain p-[12%]"}
               />
               {/* faint print grain so photos sit in the paper, not on it */}
               <span aria-hidden className="absolute inset-0 shadow-[inset_0_0_0_1px_rgba(36,31,26,.06)]" />
@@ -167,6 +167,128 @@ export function BouquetShowcase({ images }: { images: ShowcaseImage[] }) {
           <path d="M39 31l9 9 6-12" />
         </svg>
       </div>
+    </div>
+  );
+}
+
+// ── Phones ──────────────────────────────────────────────────────────────────
+// A length of twine with the photos pegged on it, like prints drying on a line
+// in the studio. Swipe sideways; the next photo always peeks in from the edge.
+
+const SWAY = [-3, 2.5, -2, 3.2];
+const TWINE = "#a27a4f";
+
+/** One scallop of twine; neighbours line up end to end into a sagging line. */
+function TwineSpan() {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 100 24"
+      preserveAspectRatio="none"
+      className="pointer-events-none absolute inset-x-0 top-0 h-6 w-full"
+    >
+      <path
+        d="M0 8Q50 22 100 8"
+        fill="none"
+        stroke={TWINE}
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  );
+}
+
+/** Little wooden clothes-peg. */
+function Peg() {
+  return (
+    <span
+      aria-hidden
+      className="absolute top-[7px] left-1/2 z-20 h-9 w-[11px] -translate-x-1/2 rounded-[3px] bg-gradient-to-r from-[#c79b6c] via-[#dcb88f] to-[#b98c5c] shadow-[0_2px_3px_rgba(36,31,26,.3)]"
+    >
+      <span className="absolute inset-x-[2px] top-[13px] h-[3px] rounded-full bg-[#7d5a36]/70" />
+    </span>
+  );
+}
+
+export function PhotoLine({ images, className }: { images: ShowcaseImage[]; className?: string }) {
+  return (
+    <div className={cn("relative -mx-4 sm:-mx-6", className)}>
+      <div className="flex snap-x snap-mandatory scroll-px-4 overflow-x-auto overscroll-x-contain px-4 pt-1 pb-5 [scrollbar-width:none] sm:scroll-px-6 sm:px-6 [&::-webkit-scrollbar]:hidden">
+        {/* the kraft tag, tied on first */}
+        <div className="relative w-[88px] shrink-0 snap-start pt-3">
+          <TwineSpan />
+          <motion.div
+            aria-hidden
+            initial={{ rotate: -14 }}
+            animate={{ rotate: [-14, 6, -6, -3] }}
+            transition={{ duration: 1.8, delay: 0.5, ease: "easeOut" }}
+            style={{ transformOrigin: "50% 4%" }}
+            className="relative mx-auto mt-[-2px] w-[60px]"
+          >
+            <svg viewBox="0 0 80 150" className="w-full drop-shadow-[0_5px_6px_rgba(36,31,26,.22)]">
+              <path d="M40 0v22" stroke={TWINE} strokeWidth="1.8" strokeLinecap="round" />
+              <path d="M22 30 39 21l18 9.5 1 111c-12 1.2-26 1-37.6-.3Z" fill="#d9b88f" stroke="#b8925f" strokeWidth="1" />
+              <circle cx="39.5" cy="33" r="3.6" fill="#fdf7eb" stroke="#b8925f" strokeWidth="1" />
+            </svg>
+            <span className="absolute inset-x-0 top-[56%] flex -rotate-90 justify-center font-hand text-[15px] leading-none whitespace-nowrap text-[#6b4a2b]">
+              made just for you
+            </span>
+          </motion.div>
+        </div>
+
+        {SWAY.map((sway, i) => {
+          const image = images[i] ?? null;
+          const fallback = FALLBACK_FLOWERS[i % FALLBACK_FLOWERS.length];
+          const label = image ? caption(image.alt) : fallback.alt.replace("Handmade pipe-cleaner ", "");
+          return (
+            <div key={i} className="relative w-[64vw] max-w-[260px] shrink-0 snap-start pt-4">
+              <TwineSpan />
+              <Peg />
+              <motion.figure
+                initial={{ opacity: 0, rotate: sway * 2.2, y: -10 }}
+                whileInView={{ opacity: 1, rotate: sway, y: 0 }}
+                viewport={{ once: true, amount: 0.4 }}
+                transition={{ type: "spring", stiffness: 90, damping: 9, delay: i * 0.08 }}
+                style={{ transformOrigin: "50% 0%" }}
+                className="mx-2.5 bg-[#fffdf9] p-2 pb-0 shadow-[0_1px_1px_rgba(36,31,26,.08),0_16px_26px_-14px_rgba(36,31,26,.5)]"
+              >
+                <div
+                  className="relative aspect-[4/5] w-full overflow-hidden"
+                  style={image ? undefined : { background: fallback.bg }}
+                >
+                  <Image
+                    src={image ? image.url : fallback.src}
+                    alt={image ? image.alt : fallback.alt}
+                    fill
+                    loading={i === 0 ? "eager" : "lazy"}
+                    sizes="64vw"
+                    className={image ? "object-cover object-[50%_42%]" : "object-contain p-[12%]"}
+                  />
+                  <span aria-hidden className="absolute inset-0 shadow-[inset_0_0_0_1px_rgba(36,31,26,.06)]" />
+                </div>
+                <figcaption className="truncate py-2.5 text-center font-hand text-[1.3rem] leading-none text-ink/75">
+                  {label}
+                </figcaption>
+              </motion.figure>
+            </div>
+          );
+        })}
+
+        {/* twine runs on a little past the last photo */}
+        <div className="relative w-10 shrink-0">
+          <TwineSpan />
+        </div>
+      </div>
+
+      {/* pen note: there's more to see */}
+      <p className="pointer-events-none flex items-center justify-end gap-1 pr-5 font-hand text-lg leading-none text-gold-dark">
+        swipe for more
+        <svg aria-hidden viewBox="0 0 34 14" className="h-3.5 w-8" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+          <path d="M2 8c9-2 19-3 29-1" />
+          <path d="M25 2.5c2.4 1.6 4.4 2.9 6 4.6-2 1.4-4 2.8-5.6 4.6" />
+        </svg>
+      </p>
     </div>
   );
 }
