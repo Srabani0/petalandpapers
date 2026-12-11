@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Container, Section } from "@/components/ui/Container";
 import { getCurrentUser } from "@/lib/auth/session";
-import { getOrCreateCart, computeCartTotals } from "@/lib/cart";
+import { getOrCreateCart } from "@/lib/cart";
 import { CartView } from "@/components/cart/CartView";
 import { toCartItemView } from "@/lib/cart-view";
 
@@ -16,7 +16,6 @@ export default async function CartPage() {
   if (!session) redirect("/login?from=/cart");
 
   const cart = await getOrCreateCart(session.sub);
-  const totals = computeCartTotals(cart);
 
   return (
     <Section>
@@ -33,14 +32,25 @@ export default async function CartPage() {
                 customizationId: item.customizationId,
                 product: {
                   name: item.product.name,
+                  price: item.product.price.toString(),
                   stock: item.product.stock,
                   images: item.product.images,
                 },
                 design: item.design,
               }),
             )}
-            initialTotals={totals}
-            initialCouponCode={cart.coupon?.code ?? null}
+            initialCoupon={
+              cart.coupon
+                ? {
+                    code: cart.coupon.code,
+                    type: cart.coupon.type,
+                    value: Number(cart.coupon.value),
+                    maxDiscountAmount:
+                      cart.coupon.maxDiscountAmount === null ? null : Number(cart.coupon.maxDiscountAmount),
+                    minOrderValue: Number(cart.coupon.minOrderValue),
+                  }
+                : null
+            }
           />
         </div>
       </Container>

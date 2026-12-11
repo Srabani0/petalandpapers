@@ -12,14 +12,16 @@ export function OrderSummary({
   totals,
   couponCode,
   extraRows,
+  title = "Order Summary",
 }: {
   totals: CartTotals;
+  title?: string;
   couponCode?: string | null;
   extraRows?: { label: string; value: number }[];
 }) {
   return (
     <div className="rounded-xl border border-border bg-paper p-5">
-      <h2 className="font-display text-lg text-navy">Order Summary</h2>
+      <h2 className="font-display text-lg text-navy">{title}</h2>
 
       <dl className="mt-4 flex flex-col gap-2 text-sm">
         <Row label="Subtotal" value={totals.subtotal} />

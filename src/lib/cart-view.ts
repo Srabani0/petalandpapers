@@ -6,10 +6,12 @@ export interface RawCartItem {
   id: string;
   productId: string;
   quantity: number;
-  unitPrice: number | string;
+  unitPrice: number | string | { toString(): string };
   customizationId: string | null;
   product: {
     name: string;
+    /** MRP (before product discount); a Prisma Decimal or its JSON string. */
+    price: number | string | { toString(): string };
     stock: number;
     images: { url: string }[];
   };
@@ -31,6 +33,8 @@ export function toCartItemView(item: RawCartItem): CartItemView {
       productImage: item.design.previewUrl,
       quantity: item.quantity,
       unitPrice: Number(item.unitPrice),
+      // Studio designs are priced by their template: no separate MRP.
+      mrp: Number(item.unitPrice),
       stock: MAX_DESIGN_QUANTITY_CLIENT,
       isCustomized: true,
       href: `/studio/design/${item.design.id}`,
@@ -45,6 +49,7 @@ export function toCartItemView(item: RawCartItem): CartItemView {
     productImage: item.product.images[0]?.url ?? null,
     quantity: item.quantity,
     unitPrice: Number(item.unitPrice),
+    mrp: Number(item.product.price),
     stock: item.product.stock,
     isCustomized: item.customizationId !== null,
     href: productPath({ id: item.productId, name: item.product.name }),

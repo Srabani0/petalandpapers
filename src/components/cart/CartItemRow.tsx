@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ImageOff, Minus, Plus, Trash2, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
+import { cn } from "@/lib/utils";
 
 export interface CartItemView {
   id: string;
@@ -12,6 +13,8 @@ export interface CartItemView {
   productImage: string | null;
   quantity: number;
   unitPrice: number;
+  /** Per-unit price before product discount (equals unitPrice when there is none). */
+  mrp: number;
   stock: number;
   isCustomized: boolean;
   /** Where the item's name/image links to (product page, or the design in the studio). */
@@ -25,18 +28,36 @@ export function CartItemRow({
   onQuantityChange,
   onRemove,
   busy,
+  selected,
+  onToggleSelected,
 }: {
   item: CartItemView;
+  /** Ticked for checkout. */
+  selected: boolean;
+  onToggleSelected: () => void;
   onQuantityChange: (quantity: number) => void;
   onRemove: () => void;
   busy: boolean;
 }) {
   const isDesign = item.href.startsWith("/studio/");
   return (
-    <div className="flex gap-4 border-b border-border py-5 last:border-0">
+    <div className="flex gap-3 border-b border-border py-5 last:border-0 sm:gap-4">
+      <label className="-my-1 -ml-2 flex shrink-0 cursor-pointer items-center self-center p-2">
+        <input
+          type="checkbox"
+          checked={selected}
+          onChange={onToggleSelected}
+          className="h-[18px] w-[18px] cursor-pointer accent-gold"
+          aria-label={`Include ${item.productName} in this order`}
+        />
+      </label>
+
       <Link
         href={item.href}
-        className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-border bg-cream-dark"
+        className={cn(
+          "relative h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-border bg-cream-dark transition-opacity",
+          !selected && "opacity-55",
+        )}
       >
         {item.productImage ? (
           <Image src={item.productImage} alt={item.productName} fill sizes="80px" className="object-cover" />
@@ -102,7 +123,7 @@ export function CartItemRow({
             </button>
           </div>
 
-          <span className="font-medium text-navy">
+          <span className={cn("font-medium", selected ? "text-navy" : "text-muted")}>
             ₹{(item.unitPrice * item.quantity).toFixed(2)}
           </span>
         </div>

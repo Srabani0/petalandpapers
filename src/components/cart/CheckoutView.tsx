@@ -1,14 +1,17 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Plus, Gift, Zap, CalendarHeart } from "lucide-react";
+import { Plus, Gift, Zap, CalendarHeart, ImageOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { RUSH_ORDER_FEE, GIFT_WRAP_FEE } from "@/lib/cart-constants";
 import { Button } from "@/components/ui/Button";
 import { Input, Label, Textarea, FieldError, FieldHint } from "@/components/ui/Input";
 import { OrderSummary, type CartTotals } from "@/components/cart/OrderSummary";
 import { FreeShippingProgress } from "@/components/cart/FreeShippingProgress";
+import type { CartItemView } from "@/components/cart/CartItemRow";
 
 export interface AddressView {
   id: string;
@@ -58,10 +61,19 @@ export function CheckoutView({
   addresses,
   totals,
   couponCode,
+  items,
+  itemIds,
+  leftInCart,
 }: {
   addresses: AddressView[];
-  totals: CartTotals;
+  totals: CartTotals & { couponShortBy?: number };
   couponCode: string | null;
+  /** The cart lines this order is for. */
+  items: CartItemView[];
+  /** Set when only some of the cart is being checked out. */
+  itemIds?: string[];
+  /** Cart lines the customer left unticked — they stay in the cart. */
+  leftInCart: number;
 }) {
   const router = useRouter();
   const [addressList, setAddressList] = useState(addresses);
@@ -185,6 +197,7 @@ export function CheckoutView({
           scheduledDeliveryDate: scheduledDeliveryDate || undefined,
           isRushOrder,
           giftWrap,
+          itemIds,
         }),
       });
       const data = await res.json();
@@ -240,6 +253,45 @@ export function CheckoutView({
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
       <div className="flex flex-col gap-4">
+        <section className="rounded-xl border border-border bg-paper p-5">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="font-display text-lg text-navy">
+              Items in this order ({items.reduce((sum, item) => sum + item.quantity, 0)})
+            </h2>
+            <Link href="/cart" className="text-sm text-gold-dark underline-offset-2 hover:underline">
+              Change
+            </Link>
+          </div>
+          <ul className="mt-3 flex flex-col divide-y divide-border">
+            {items.map((item) => (
+              <li key={item.id} className="flex items-center gap-3 py-2.5">
+                <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-md border border-border bg-cream-dark">
+                  {item.productImage ? (
+                    <Image src={item.productImage} alt="" fill sizes="48px" className="object-cover" />
+                  ) : (
+                    <span className="flex h-full items-center justify-center text-muted">
+                      <ImageOff className="h-4 w-4" />
+                    </span>
+                  )}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm text-navy">{item.productName}</span>
+                  <span className="block text-xs text-muted">Qty {item.quantity}</span>
+                </span>
+                <span className="text-sm font-medium text-navy">
+                  ₹{(item.unitPrice * item.quantity).toFixed(2)}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {leftInCart > 0 ? (
+            <p className="mt-2 rounded-md bg-cream-dark/60 px-3 py-2 text-xs text-muted">
+              {leftInCart === 1 ? "1 other item stays" : `${leftInCart} other items stay`} in your cart
+              for later.
+            </p>
+          ) : null}
+        </section>
+
         <h2 className="font-display text-lg text-navy">Delivery Address</h2>
 
         {addressList.length > 0 ? (
@@ -471,6 +523,11 @@ export function CheckoutView({
         </div>
 
         <OrderSummary totals={displayTotals} couponCode={couponCode} extraRows={extraRows} />
+        {couponCode && totals.couponShortBy ? (
+          <p className="-mt-2 text-xs text-gold-dark">
+            {couponCode} needs ₹{totals.couponShortBy.toFixed(2)} more in this order, so it isn&apos;t applied.
+          </p>
+        ) : null}
         {orderError ? <p className="text-sm text-error">{orderError}</p> : null}
         <Button size="lg" className="w-full" onClick={handlePlaceOrder} disabled={placingOrder || !selectedId}>
           {placingOrder

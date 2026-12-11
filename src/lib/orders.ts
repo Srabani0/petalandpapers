@@ -1,6 +1,12 @@
 import { Prisma, type OrderStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { getOrCreateCart, computeCartTotals, RUSH_ORDER_FEE, GIFT_WRAP_FEE } from "@/lib/cart";
+import {
+  getOrCreateCart,
+  computeCartTotals,
+  selectCartItems,
+  RUSH_ORDER_FEE,
+  GIFT_WRAP_FEE,
+} from "@/lib/cart";
 import { ORDER_STATUS_LABEL } from "@/lib/order-status";
 import { sendEmail } from "@/lib/email/brevo";
 import { orderStatusEmail } from "@/lib/email/templates";
@@ -32,9 +38,15 @@ export interface CheckoutExtras {
   scheduledDeliveryDate?: string;
   isRushOrder?: boolean;
   giftWrap?: boolean;
+  /** Check out only these cart lines; omitted means the whole cart. */
+  itemIds?: string[];
 }
 
-/** Creates a PENDING order + payment record from the customer's current cart. */
+/**
+ * Creates a PENDING order + payment record from the customer's cart — the
+ * whole cart, or just the lines in `extras.itemIds` when the customer ticked
+ * only some items. Unticked items stay in the cart for later.
+ */
 export async function createPendingOrder(
   userId: string,
   addressId: string,
@@ -48,7 +60,14 @@ export async function createPendingOrder(
   const cart = await getOrCreateCart(userId);
   if (cart.items.length === 0) return { error: "Your cart is empty." as const };
 
-  for (const item of cart.items) {
+  const items = selectCartItems(cart, extras.itemIds);
+  if (items.length === 0) return { error: "Select at least one item to check out." as const };
+  if (extras.itemIds && items.length !== new Set(extras.itemIds).size) {
+    // Something selected was removed (another tab, an earlier order…).
+    return { error: "Your cart has changed. Please review it and try again." as const };
+  }
+
+  for (const item of items) {
     if (item.design) {
       // Studio designs are made to order (no stock), but must have a print
       // file that matches the saved canvas before anyone can pay for them.
@@ -64,7 +83,7 @@ export async function createPendingOrder(
     }
   }
 
-  const totals = computeCartTotals(cart);
+  const totals = computeCartTotals(cart, extras.itemIds);
   const rushFee = extras.isRushOrder ? RUSH_ORDER_FEE : 0;
   const giftWrapFee = extras.giftWrap ? GIFT_WRAP_FEE : 0;
   const totalAmount = totals.totalAmount + rushFee + giftWrapFee;
@@ -92,7 +111,8 @@ export async function createPendingOrder(
             state: address.state,
             pincode: address.pincode,
           },
-          couponId: cart.couponId,
+          // Only claim the coupon if it actually discounted these items.
+          couponId: totals.couponDiscount > 0 ? cart.couponId : null,
           subtotal: totals.subtotal,
           discountAmount: totals.discountAmount,
           couponDiscount: totals.couponDiscount,
@@ -108,7 +128,7 @@ export async function createPendingOrder(
           giftWrapFee,
           status: "PENDING",
           items: {
-            create: cart.items.map((item) => ({
+            create: items.map((item) => ({
               productId: item.productId,
               productSnapshot: item.design
                 ? {
@@ -153,7 +173,7 @@ export async function createPendingOrder(
 
   // Lock every design in this order: its print file is now part of an order
   // record and must never change. Further edits go into a copy.
-  const designIds = cart.items.flatMap((item) => (item.designId ? [item.designId] : []));
+  const designIds = items.flatMap((item) => (item.designId ? [item.designId] : []));
   if (designIds.length > 0) {
     await prisma.design.updateMany({ where: { id: { in: designIds } }, data: { status: "ORDERED" } });
   }
@@ -163,8 +183,8 @@ export async function createPendingOrder(
 
 /**
  * Marks an order CONFIRMED: deducts stock, logs inventory movement, links
- * approved customization requests, credits coupon usage, and clears the
- * customer's cart. Shared by both the online-payment and cash-on-delivery
+ * approved customization requests, credits coupon usage, and removes the
+ * ordered lines from the customer's cart (anything they left unticked stays). Shared by both the online-payment and cash-on-delivery
  * confirmation paths.
  */
 async function finalizeConfirmedOrder(tx: Prisma.TransactionClient, order: OrderWithItems) {
@@ -218,11 +238,38 @@ async function finalizeConfirmedOrder(tx: Prisma.TransactionClient, order: Order
 
   const cart = await tx.cart.findUnique({ where: { userId: confirmed.customerId } });
   if (cart) {
-    await tx.cartItem.deleteMany({ where: { cartId: cart.id } });
-    await tx.cart.update({ where: { id: cart.id }, data: { couponId: null } });
+    await tx.cartItem.deleteMany({
+      where: { cartId: cart.id, OR: orderedCartLineFilters(confirmed.items) },
+    });
+    if (confirmed.couponId) {
+      await tx.cart.update({ where: { id: cart.id }, data: { couponId: null } });
+    }
   }
 
   return confirmed;
+}
+
+/**
+ * Cart lines that an order's items came from. Order items don't keep the cart
+ * line id, so match the way cart lines are unique: by design, by
+ * customization request, or (for plain products) by product.
+ */
+export function orderedCartLineFilters(
+  items: { productId: string; designId: string | null; customizationId: string | null }[],
+): Prisma.CartItemWhereInput[] {
+  const designIds = items.flatMap((i) => (i.designId ? [i.designId] : []));
+  const customizationIds = items.flatMap((i) =>
+    !i.designId && i.customizationId ? [i.customizationId] : [],
+  );
+  const productIds = items.flatMap((i) => (!i.designId && !i.customizationId ? [i.productId] : []));
+  const filters: Prisma.CartItemWhereInput[] = [];
+  if (designIds.length) filters.push({ designId: { in: designIds } });
+  if (customizationIds.length) filters.push({ customizationId: { in: customizationIds } });
+  if (productIds.length) {
+    filters.push({ productId: { in: productIds }, designId: null, customizationId: null });
+  }
+  // An empty OR matches nothing in Prisma — so nothing gets deleted.
+  return filters;
 }
 
 /**

@@ -5,6 +5,7 @@ import {
   RUSH_ORDER_FEE,
   GIFT_WRAP_FEE,
 } from "@/lib/cart-constants";
+import { computeTotals } from "@/lib/cart-totals";
 
 export { FREE_DELIVERY_THRESHOLD, DELIVERY_CHARGE, RUSH_ORDER_FEE, GIFT_WRAP_FEE };
 
@@ -62,59 +63,30 @@ function couponStillQualifies(
   return afterProductDiscount >= Number(coupon.minOrderValue);
 }
 
-export function computeCartTotals(cart: CartWithItems) {
-  let subtotal = 0;
-  let afterProductDiscount = 0;
-
-  for (const item of cart.items) {
-    // Studio designs are priced by their template, so the linked product's
-    // MRP is meaningless for them — their "MRP" is their own unit price.
-    const mrp = item.designId ? Number(item.unitPrice) : Number(item.product.price);
-    subtotal += mrp * item.quantity;
-    afterProductDiscount += Number(item.unitPrice) * item.quantity;
-  }
-
-  const discountAmount = Math.max(0, subtotal - afterProductDiscount);
-
-  let couponDiscount = 0;
-  if (cart.coupon) {
-    couponDiscount = computeCouponDiscount(cart.coupon, afterProductDiscount);
-  }
-
-  const afterCoupon = Math.max(0, afterProductDiscount - couponDiscount);
-  const deliveryCharge =
-    cart.items.length === 0 || afterCoupon >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_CHARGE;
-  const totalAmount = afterCoupon + deliveryCharge;
-
-  return {
-    subtotal: round2(subtotal),
-    discountAmount: round2(discountAmount),
-    couponDiscount: round2(couponDiscount),
-    deliveryCharge,
-    totalAmount: round2(totalAmount),
-  };
+/**
+ * Totals for the whole cart, or — when the customer is checking out only some
+ * of it — for just the items in `itemIds`. The cart coupon applies to that
+ * selection only if the selection alone meets its minimum order value.
+ */
+export function computeCartTotals(cart: CartWithItems, itemIds?: string[]) {
+  const items = selectCartItems(cart, itemIds);
+  return computeTotals(
+    items.map((item) => ({
+      unitPrice: item.unitPrice,
+      // Studio designs are priced by their template, so the linked product's
+      // MRP is meaningless for them — their "MRP" is their own unit price.
+      mrp: item.designId ? item.unitPrice : item.product.price,
+      quantity: item.quantity,
+    })),
+    cart.coupon,
+  );
 }
 
-function round2(n: number) {
-  return Math.round(n * 100) / 100;
-}
-
-interface CouponLike {
-  type: "PERCENTAGE" | "FLAT_AMOUNT";
-  value: number | { toString(): string };
-  maxDiscountAmount: number | { toString(): string } | null;
-}
-
-function computeCouponDiscount(coupon: CouponLike, amount: number) {
-  const value = Number(coupon.value);
-  if (coupon.type === "PERCENTAGE") {
-    let discount = (amount * value) / 100;
-    if (coupon.maxDiscountAmount !== null) {
-      discount = Math.min(discount, Number(coupon.maxDiscountAmount));
-    }
-    return Math.min(discount, amount);
-  }
-  return Math.min(value, amount);
+/** The cart lines being checked out: all of them, or those in `itemIds`. */
+export function selectCartItems(cart: CartWithItems, itemIds?: string[]) {
+  if (!itemIds) return cart.items;
+  const wanted = new Set(itemIds);
+  return cart.items.filter((item) => wanted.has(item.id));
 }
 
 export async function addItemToCart(

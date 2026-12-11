@@ -32,4 +32,6 @@ export const checkoutSchema = z.object({
     }, "Delivery date can't be in the past"),
   isRushOrder: z.boolean().optional().default(false),
   giftWrap: z.boolean().optional().default(false),
+  /** Check out only these cart lines (the customer unticked the rest). */
+  itemIds: z.array(z.string().trim().min(1)).min(1).max(100).optional(),
 });

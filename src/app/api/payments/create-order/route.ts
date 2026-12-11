@@ -20,6 +20,7 @@ export async function POST(request: Request) {
     scheduledDeliveryDate: parsed.data.scheduledDeliveryDate,
     isRushOrder: parsed.data.isRushOrder,
     giftWrap: parsed.data.giftWrap,
+    itemIds: parsed.data.itemIds,
   };
 
   if (parsed.data.paymentMethod === "COD") {
